@@ -1,6 +1,7 @@
 
 import json
 from backend.core.llm_client import client
+from backend.core.llm_client import response_text as extract_response_text
 
 NO_USAGE = {"tokens_input": 0, "tokens_output": 0}
 
@@ -63,7 +64,7 @@ Rules:
 - grounding_score = grounded_claims / total_claims"""
 
     result = client.messages.create(
-        model="claude-sonnet-4-5",
+        model="claude-sonnet-5-5",
         max_tokens=1500,
         messages=[{"role": "user", "content": prompt}]
     )
@@ -73,7 +74,7 @@ Rules:
         "tokens_output": result.usage.output_tokens,
     }
 
-    parsed = _extract_json(result.content[0].text.strip())
+    parsed = _extract_json(extract_response_text(result))
 
     citations = []
     ungrounded = []

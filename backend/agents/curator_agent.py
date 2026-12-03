@@ -3,6 +3,7 @@ from backend.core.llm_client import client
 from backend.graph.graph_client import graph_client
 from backend.graph.versioning import version_node
 import numpy as np
+from backend.core.llm_client import response_text
 
 
 def cosine_similarity(vec1, vec2):
@@ -53,12 +54,12 @@ Respond JSON only:
 {{"is_duplicate": true/false, "reasoning": "..."}}"""
 
         response = client.messages.create(
-            model="claude-sonnet-4-5",
+            model="claude-sonnet-5-5",
             max_tokens=300,
             messages=[{"role": "user", "content": prompt}]
         )
 
-        raw = response.content[0].text.strip()
+        raw = response_text(response)
         if raw.startswith("```"):
             raw = raw.split("```")[1]
             if raw.startswith("json"):

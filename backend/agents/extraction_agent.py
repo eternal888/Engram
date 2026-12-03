@@ -2,6 +2,7 @@ import json
 import uuid
 from datetime import datetime, timezone
 from backend.core.llm_client import client, MODEL_EXTRACTION
+from backend.core.llm_client import response_text
 
 EXTRACTION_PROMPT = """You are a memory extraction agent. Given a conversation turn, extract structured memory.
 
@@ -72,7 +73,7 @@ def extract_memory(text: str, user_id: str = "default") -> dict:
         ]
     )
 
-    raw = response.content[0].text.strip()
+    raw = response_text(response)
     print("Raw response:", raw)
 
     extracted = _extract_json(raw)

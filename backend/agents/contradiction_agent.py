@@ -29,6 +29,7 @@ from backend.core.llm_client import client
 from backend.core.embeddings import embed_text
 from backend.graph.graph_client import graph_client
 from backend.graph.versioning import version_node
+from backend.core.llm_client import response_text
 
 
 # Tunable from the environment so the eval harness can sweep them without edits.
@@ -36,7 +37,7 @@ SIM_THRESHOLD = float(os.getenv("CONTRADICTION_SIM_THRESHOLD", "0.3"))
 RECENCY_N = int(os.getenv("CONTRADICTION_RECENCY_N", "20"))
 MAX_CANDIDATES = int(os.getenv("CONTRADICTION_MAX_CANDIDATES", "30"))
 MIN_CONFIDENCE = float(os.getenv("CONTRADICTION_MIN_CONFIDENCE", "0.7"))
-JUDGE_MODEL = os.getenv("CONTRADICTION_MODEL", "claude-sonnet-4-5")
+JUDGE_MODEL = os.getenv("CONTRADICTION_MODEL", "claude-sonnet-5-5")
 
 NO_USAGE = {"tokens_input": 0, "tokens_output": 0}
 
@@ -230,7 +231,7 @@ contradictions; return an empty list if there are none.
             "tokens_input": response.usage.input_tokens,
             "tokens_output": response.usage.output_tokens,
         }
-        parsed = _extract_json(response.content[0].text.strip())
+        parsed = _extract_json(response_text(response))
     except Exception as exc:
         print(f"[contradiction] judge call failed: {exc}")
         return [], dict(NO_USAGE)

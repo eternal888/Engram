@@ -6,9 +6,18 @@ from backend.core.embeddings import embed_text
 
 
 _LEADING = re.compile(r"^(?:the|a|an|my|your|his|her|their|our)\s+", re.I)
-_POSSESSIVE = re.compile(r"['\u2019]s\b", re.I)
+_POSSESSIVE = re.compile(r"['’]s\b", re.I)
 _NONWORD = re.compile(r"[^a-z0-9\s]")
 _WS = re.compile(r"\s+")
+
+# Self-referential entities are never useful anchors. In a personal memory
+# system everything is about the user, so a "user" node connects to nearly
+# every fact and discriminates nothing — it anchors traversal onto itself
+# and crowds out the memory the query actually wanted.
+SELF_REFERENTIAL = {
+    "user", "i", "me", "my", "myself", "self",
+    "speaker", "assistant", "you", "person",
+}
 
 
 def entity_key(name: str) -> str:
@@ -83,7 +92,7 @@ def write_memory(extraction_result: dict):
     for entity in extracted["entities"]:
         name = entity["name"]
         key = entity_key(name)
-        if not key:
+        if not key or key in SELF_REFERENTIAL:
             continue
 
         description = entity.get("description", "") or ""
@@ -159,7 +168,7 @@ def write_memory(extraction_result: dict):
     # unconnected dust. Scoped to this turn's extraction only.
     for entity in extracted["entities"]:
         key = entity_key(entity["name"])
-        if not key:
+        if not key or key in SELF_REFERENTIAL:
             continue
         for fact in extracted["facts"]:
             if not _mentions(fact["content"], entity["name"]):

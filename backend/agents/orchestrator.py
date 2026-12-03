@@ -8,6 +8,7 @@ from backend.graph.memory_writer import write_memory
 from backend.agents.retrieval_agent import retrieve_memories
 from backend.agents.contradiction_agent import detect_contradictions
 from backend.agents.grounding_agent import ground_response
+from backend.core.llm_client import response_text
 
 
 
@@ -111,14 +112,14 @@ def chat(message: str, user_id: str = "default") -> dict:
     # ── Step 2: Generate response ──
     with trace_agent(trace_id, user_id, "response_generation", input_summary=safe_message[:200]) as event:
         response = client.messages.create(
-            model="claude-sonnet-4-5",
+            model="claude-sonnet-5-5",
             max_tokens=1000,
             system=SYSTEM_PROMPT,
             messages=[
                 {"role": "user", "content": f"{context}\n\nCurrent message: {safe_message}"}
             ]
         )
-        answer = response.content[0].text
+        answer = response_text(response)
         event["tokens_input"] = response.usage.input_tokens
         event["tokens_output"] = response.usage.output_tokens
         event["output_summary"] = answer[:200]
@@ -194,7 +195,7 @@ def chat_stream(message: str, user_id: str):
         answer_parts = []
         with trace_agent(trace_id, user_id, "response_generation", input_summary=safe_message[:200]) as event:
             with client.messages.stream(
-                model="claude-sonnet-4-5",
+                model="claude-sonnet-5-5",
                 max_tokens=1000,
                 system=SYSTEM_PROMPT,
                 messages=[

@@ -32,8 +32,8 @@ MAX_RETRIES = int(os.getenv("ANTHROPIC_MAX_RETRIES", "2"))
 # Model defaults. These currently match what is hardcoded at each call site;
 # call sites are not yet wired to read them, so changing these has no effect
 # until that follow-up lands.
-MODEL_DEFAULT = os.getenv("ANTHROPIC_MODEL", "claude-sonnet-4-5")
-MODEL_EXTRACTION = os.getenv("EXTRACTION_MODEL", "claude-haiku-4-5-20251001")
+MODEL_DEFAULT = os.getenv("ANTHROPIC_MODEL", "claude-sonnet-5-5")
+MODEL_EXTRACTION = os.getenv("EXTRACTION_MODEL", "claude-haiku-5-5")
 MODEL_GROUNDING = os.getenv("GROUNDING_MODEL", MODEL_DEFAULT)
 MODEL_RESPONSE = os.getenv("RESPONSE_MODEL", MODEL_DEFAULT)
 
@@ -42,3 +42,16 @@ client = anthropic.Anthropic(
     timeout=TIMEOUT,
     max_retries=MAX_RETRIES,
 )
+
+
+def response_text(response) -> str:
+    """
+    Pull the text out of a response.
+
+    Models that emit thinking blocks put a ThinkingBlock at content[0], so
+    indexing position 0 is unsafe. Join every text block instead.
+    """
+    return "".join(
+        block.text for block in response.content
+        if getattr(block, "type", None) == "text"
+    ).strip()

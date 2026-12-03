@@ -7,6 +7,7 @@ from datetime import datetime, timezone
 from backend.core.llm_client import client
 from backend.graph.graph_client import graph_client
 from backend.core.embeddings import embed_text
+from backend.core.llm_client import response_text
 
 
 # Load spaCy's small model once at import (~0.5s, 12MB).
@@ -158,11 +159,11 @@ Query: {query}"""
 
     try:
         response = client.messages.create(
-            model="claude-sonnet-4-5",
+            model="claude-sonnet-5-5",
             max_tokens=200,
             messages=[{"role": "user", "content": prompt}]
         )
-        raw = response.content[0].text.strip()
+        raw = response_text(response)
         match = re.search(r'\{.*?\}', raw, re.DOTALL)
         if not match:
             print("⚠️ No JSON object found in Claude response")

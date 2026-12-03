@@ -5,6 +5,7 @@ from datetime import datetime
 from backend.core.llm_client import client
 from backend.graph.graph_client import graph_client
 from backend.core.embeddings import embed_text
+from backend.core.llm_client import response_text
 
 
 
@@ -55,12 +56,12 @@ Rules:
 - confidence based on how many episodes support the theme"""
 
     response = client.messages.create(
-        model="claude-sonnet-4-5",
+        model="claude-sonnet-5-5",
         max_tokens=1500,
         messages=[{"role": "user", "content": prompt}]
     )
 
-    raw = response.content[0].text.strip()
+    raw = response_text(response)
     if raw.startswith("```"):
         raw = raw.split("```")[1]
         if raw.startswith("json"):
