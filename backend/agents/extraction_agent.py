@@ -3,6 +3,7 @@ import uuid
 from datetime import datetime, timezone
 from backend.core.llm_client import client, MODEL_EXTRACTION
 from backend.core.llm_client import response_text
+from backend.domains.registry import extraction_prompt
 
 EXTRACTION_PROMPT = """You are a memory extraction agent. Given a conversation turn, extract structured memory.
 
@@ -62,13 +63,17 @@ def _extract_json(raw: str) -> dict:
 
 
 def extract_memory(text: str, user_id: str = "default") -> dict:
+    # Domain decides the prompt. With ENGRAM_DOMAIN unset this returns the
+    # personal-memory prompt above, so nothing changes.
+    prompt = extraction_prompt(EXTRACTION_PROMPT)
+
     response = client.messages.create(
         model=MODEL_EXTRACTION,
         max_tokens=1000,
         messages=[
             {
                 "role": "user",
-                "content": f"{EXTRACTION_PROMPT}\n\nConversation turn:\n{text}"
+                "content": f"{prompt}\n\nConversation turn:\n{text}"
             }
         ]
     )

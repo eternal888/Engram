@@ -60,6 +60,12 @@ def write_memory(extraction_result: dict):
 
     Entities merge on a normalized key rather than the raw name, so repeated
     mentions accumulate edges on one node instead of spawning a new one.
+
+    Concepts are bitemporal. created_at is transaction time — when this system
+    learned the fact. effective_date is valid time — when the fact was true in
+    the world. They differ whenever a document is received on one date and
+    entered on another, and that gap is what a compliance question turns on.
+    Personal-domain facts carry no effective_date and store null.
     """
     user_id = extraction_result["user_id"]
     episode_id = extraction_result["episode_id"]
@@ -148,6 +154,7 @@ def write_memory(extraction_result: dict):
                 c.confidence = $confidence,
                 c.embedding = $embedding,
                 c.created_at = coalesce(c.created_at, $created_at),
+                c.effective_date = coalesce($effective_date, c.effective_date),
                 c.ttl_tier = 'working',
                 c.last_accessed = $created_at
             WITH c
@@ -158,6 +165,7 @@ def write_memory(extraction_result: dict):
             "content": fact["content"],
             "confidence": fact["confidence"],
             "embedding": concept_embedding,
+            "effective_date": fact.get("effective_date"),
             "user_id": user_id,
             "created_at": created_at,
             "episode_id": episode_id

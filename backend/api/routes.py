@@ -198,7 +198,7 @@ def chat_stream_endpoint(
                 yield chunk
 
         # Stream is exhausted — schedule memory processing
-        if safe_message_holder.get("value"):
+        if safe_message_holder.ge  t("value"):
             background_tasks.add_task(
                 process_memory_background,
                 safe_message_holder["value"],
